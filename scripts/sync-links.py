@@ -38,6 +38,12 @@ def warn(message):
     print("warning: " + message, file=sys.stderr)
 
 
+def reject_unplaced(message):
+    if os.environ.get("LINKS_STRICT") == "1":
+        raise ValueError(message)
+    warn(message)
+
+
 def load_schema():
     with open(SCHEMA_PATH, encoding="utf-8") as f:
         return json.load(f)
@@ -134,7 +140,7 @@ def build_sections(records, fields):
         slug = text(record, fields["slug"])
         title = text(record, fields["title"])
         if not slug or not title:
-            warn(f"section {record['id']} is missing a slug or title; skipped")
+            reject_unplaced(f"section {record['id']} is missing a slug or title; skipped")
             continue
 
         sec_data = {
@@ -181,12 +187,12 @@ def build_items(records, fields):
     for record in records:
         title = text(record, fields["title"])
         if not title:
-            warn(f"item {record['id']} has no title; skipped")
+            reject_unplaced(f"item {record['id']} has no title; skipped")
             continue
 
         section_id = link_target(record, fields["section"])
         if not section_id:
-            warn(f"item '{title}' has no section; skipped")
+            reject_unplaced(f"item '{title}' has no section; skipped")
             continue
 
         search = search_terms(record, fields["search"], title)
@@ -253,7 +259,7 @@ def build(tables, schema):
     for item in items:
         entry = sections.get(item["section"])
         if entry is None:
-            warn(f"item '{item['data']['title']}' points at a section that no longer exists; skipped")
+            reject_unplaced(f"item '{item['data']['title']}' points at a section that no longer exists; skipped")
             continue
         entry["section"]["items"].append(item)
 
@@ -347,7 +353,7 @@ def main():
     data = build(load_tables(schema, from_dir, token), schema)
     data = with_content_date(
         data, load_snapshot(SNAPSHOT_PATH), load_snapshot(args.pending) if args.pending else {},
-        set_date=not from_dir,
+        set_date=not from_dir and os.environ.get("LINKS_BUILD_MODE") != "1",
     )
 
     with open(out_path, "w", encoding="utf-8") as f:

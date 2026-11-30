@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 
 const favoriteIcons = new Map([
   ["www.youtube.com", "static/logos/youtube.png"],
@@ -7,7 +8,9 @@ const favoriteIcons = new Map([
 ]);
 
 export default async function () {
-  const url = new URL("../../data/links.json", import.meta.url);
+  const url = process.env.LINKS_DATA_PATH
+    ? resolve(process.env.LINKS_DATA_PATH)
+    : new URL("../../data/links.json", import.meta.url);
   const data = JSON.parse(await readFile(url, "utf8"));
   const destinations = new Set(data.favorites.map((favorite) => favorite.url));
   let projects = 0;
