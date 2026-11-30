@@ -1,43 +1,64 @@
 {
   "favorites": [
     {
-      "id": "rec1fCU6Cl5Icgu7T",
-      "label": "Github (Bearnax)",
-      "url": "https://github.com/bearnax",
-      "search": "github repos code bearnax"
-    },
-    {
       "id": "recDRD5LZtIgcMsx3",
       "label": "Youtube",
       "url": "https://www.youtube.com",
       "search": "youtube video"
     },
     {
-      "id": "rec2I1QOQOEoPJlsq",
-      "label": "Gmail",
-      "url": "https://www.gmail.com",
-      "search": "gmail email google"
-    },
-    {
       "id": "reck9oN3HCbUoj1gc",
       "label": "Twitch",
       "url": "https://www.twitch.tv",
       "search": "twitch twitch.tv streaming"
-    },
-    {
-      "id": "rec0lpAQSwz5zPeQt",
-      "label": "HiNotes",
-      "url": "https://hinotes.hidock.com/",
-      "search": "hidock hinotes"
-    },
-    {
-      "id": "recbtbxPCEdG5iOk9",
-      "label": "Github (will-brodnax)",
-      "url": "https://github.com/will-brodnax",
-      "search": "github repos code willbrodnax"
     }
   ],
   "sections": [
+    {
+      "id": "work-bench",
+      "title": "Work Bench",
+      "open": false,
+      "items": [
+        {
+          "id": "rechJUsXSt1F53Bjc",
+          "title": "Apple Notes",
+          "search": "notes",
+          "primaryUrl": "https://www.icloud.com/notes",
+          "primaryUrlLabel": "Apple Notes"
+        },
+        {
+          "id": "rec1fCU6Cl5Icgu7T",
+          "title": "Github (Personal)",
+          "search": "github repos code bearnax",
+          "primaryUrl": "https://github.com/bearnax",
+          "primaryUrlLabel": "Github (Bearnax)"
+        },
+        {
+          "id": "rec2I1QOQOEoPJlsq",
+          "title": "Gmail",
+          "search": "gmail email google",
+          "primaryUrl": "https://www.gmail.com",
+          "primaryUrlLabel": "Gmail"
+        },
+        {
+          "id": "recbtbxPCEdG5iOk9",
+          "title": "Github (Work)",
+          "search": "github repos code willbrodnax",
+          "primaryUrl": "https://github.com/will-brodnax",
+          "primaryUrlLabel": "Github (will-brodnax)"
+        },
+        {
+          "id": "rec0lpAQSwz5zPeQt",
+          "title": "HiNotes",
+          "search": "hidock hinotes",
+          "primaryUrl": "https://hinotes.hidock.com/",
+          "primaryUrlLabel": "HiNotes"
+        }
+      ],
+      "accentColor": "Ruby #9B111E",
+      "accentName": "ruby",
+      "accentHex": "#9b111e"
+    },
     {
       "id": "nerd-alert",
       "title": "Nerd Alert",
@@ -80,6 +101,27 @@
           "search": "terraria",
           "primaryUrl": "https://terraria.wiki.gg/",
           "primaryUrlLabel": "Wiki"
+        },
+        {
+          "id": "recVmWhqaobEaCfih",
+          "title": "Sleeping Beauty Rogue",
+          "search": "sleeping beauty indie",
+          "primaryUrl": "https://ondras.github.io/sleeping-beauty/",
+          "primaryUrlLabel": "Github Pages (Live Game)"
+        },
+        {
+          "id": "rec2jvGvA3KrkKUYQ",
+          "title": "How a mechanical watch works",
+          "search": "watches watch learning how",
+          "primaryUrl": "https://ciechanow.ski/mechanical-watch/",
+          "primaryUrlLabel": "Site"
+        },
+        {
+          "id": "rec1wWurYuaoVgwfx",
+          "title": "How Video Works",
+          "search": "video learning learn how",
+          "primaryUrl": "https://howvideo.works/",
+          "primaryUrlLabel": "Site"
         }
       ],
       "accentColor": "Ruby #9B111E",
@@ -264,6 +306,13 @@
           "search": "laws of ux user experience",
           "primaryUrl": "https://lawsofux.com/",
           "primaryUrlLabel": "Site"
+        },
+        {
+          "id": "reckvRYHSmovpaozO",
+          "title": "Free, Public APIs",
+          "search": "apis free public",
+          "primaryUrl": "https://www.freepublicapis.com/",
+          "primaryUrlLabel": "Site"
         }
       ],
       "accentColor": "Sapphire #0F52BA",
@@ -271,5 +320,5 @@
       "accentHex": "#0f52ba"
     }
   ],
-  "contentUpdated": "2026-11-23T14:18:59+00:00"
+  "contentUpdated": "2026-11-30T19:20:14+00:00"
 }
