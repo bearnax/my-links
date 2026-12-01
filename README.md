@@ -1,4 +1,23 @@
 # my-links
+
+## Cloudflare migration preview
+
+The migration branch adds `npm run build:cloudflare`. This command fetches
+the configured Airtable base using `AIRTABLE_TOKEN`, validates it, and builds
+`_site/` from a temporary snapshot. It fails when records cannot be placed or
+the fetch fails, and never changes the committed snapshot. Normal `npm run
+build` continues to use `data/links.json` for offline development.
+
+For a Cloudflare Pages project, use `npm run build:cloudflare` as the build
+command and `_site` as the output directory. Set `AIRTABLE_TOKEN` as a build
+secret scoped to this base with `data.records:read`. Verify the project,
+credentials, site content, deployment behavior, and publish trigger in a
+preview before any production cutover. Do not commit the token or deploy hook.
+
+The content date is omitted when the fetched snapshot differs from the
+committed snapshot. A build-time timestamp is not a reliable publication date;
+publication status and a trustworthy date still need a design based on the
+Cloudflare deployment actually becoming live.
 A public facing website with my most used links (i.e. my universal bookmarks)
 
 Live on [Github Pages](https://bearnax.github.io/my-links/)

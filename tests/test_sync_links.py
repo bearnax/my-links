@@ -2,6 +2,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("sync_links", ROOT / "scripts/sync-links.py")
@@ -10,6 +11,13 @@ SPEC.loader.exec_module(sync)
 
 
 class CollectionSyncTest(unittest.TestCase):
+    def test_strict_build_rejects_unplaced_records(self):
+        with patch.dict("os.environ", {"LINKS_STRICT": "1"}):
+            with self.assertRaisesRegex(ValueError, "no section"):
+                sync.build_items([{"id": "orphan", "fields": {"title": "Orphan"}}], {
+                    "title": "title", "section": "section",
+                })
+
     def test_favorite_migration_and_project_metadata(self):
         schema = json.loads((ROOT / "data/airtable-schema.json").read_text())
         sections = schema["tables"]["sections"]["fields"]
