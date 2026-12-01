@@ -1,136 +1,52 @@
 # my-links
 
-## Cloudflare migration preview
+Will’s directory of projects, tools, and useful links. The site is built with
+Eleventy and published through Cloudflare Pages.
 
-The migration branch adds `npm run build:cloudflare`. This command fetches
-the configured Airtable base using `AIRTABLE_TOKEN`, validates it, and builds
-`_site/` from a temporary snapshot. It fails when records cannot be placed or
-the fetch fails, and never changes the committed snapshot. Normal `npm run
-build` continues to use `data/links.json` for offline development.
+## Publish content
 
-For a Cloudflare Pages project, use `npm run build:cloudflare` as the build
-command and `_site` as the output directory. Set `AIRTABLE_TOKEN` as a build
-secret scoped to this base with `data.records:read`. Verify the project,
-credentials, site content, deployment behavior, and publish trigger in a
-preview before any production cutover. Do not commit the token or deploy hook.
+Edit records in the **Links CMS** Airtable base. To publish, run your private
+Cloudflare deploy hook for `main` and check the resulting production build in
+**Workers & Pages → wills-links-preview → Deployments**. After a successful
+deployment, verify the change on [Will’s Links](https://links.willbrodnax.com/).
+If a build fails, read the build log, correct the record named in the error, and
+run the hook again. The previous successful deployment remains available.
 
-The content date is omitted when the fetched snapshot differs from the
-committed snapshot. A build-time timestamp is not a reliable publication date;
-publication status and a trustworthy date still need a design based on the
-Cloudflare deployment actually becoming live.
-A public facing website with my most used links (i.e. my universal bookmarks)
+Assign each item to a section and use its **Favorite** checkbox to also show
+its primary destination in the Favorites strip. Choose **Featured** for a
+larger card. A short description and a stable public HTTPS image URL are
+optional. Use **Is Project** to include the item in the Projects count.
 
-Live on [Github Pages](https://bearnax.github.io/my-links/)
+## Cloudflare settings
 
-## Building
+The Git-connected Pages project uses `main` as its production branch,
+`npm run build:cloudflare` as the build command, and `_site` as the output
+directory. Use the default repository root and Node 22. Set `AIRTABLE_TOKEN`
+in the Production environment’s **Variables and Secrets** with
+`data.records:read` scoped to Links CMS. Configure a separate Preview secret
+only for trusted branches that need to build with live data. Keep the deploy
+hook URL private.
 
-The site is generated with [Eleventy](https://www.11ty.dev/) from
-`data/links.json`. The cards are rendered at build time, so the page ships as
-real HTML and works with JavaScript disabled; `src/index.js` handles
-the interactive search modal (with `/` shortcut), light/dark mode switching,
-and accordion persistence.
+Cloudflare builds the site from a temporary, validated snapshot of Airtable.
+Keep GitHub for source and pull request checks. For rollback, select a
+previous successful **production** deployment in the Cloudflare dashboard.
+Use the deployment details to see when that version was published.
 
-```sh
-npm install
-npm run build   # writes _site/
-npm run serve   # local dev server with live reload
-npm run sync    # pulls latest data from Airtable into data/links.json
-npm run test    # builds, checks configuration, and tests the Airtable transform
-```
-
-| path | what it is |
-|---|---|
-| `data/links.json` | generated data, the input to the build |
-| `data/site.json` | this site's name, brand lines, and storage prefix |
-| `data/airtable-spec.json` | the schema every site's base must have (template) |
-| `data/airtable-schema.json` | this site's table and field IDs (generated) |
-| `src/index.njk` | the page shell (includes floating search/theme dock) |
-| `src/_includes/cards.njk` | macros for favorite buttons, item row cards, and sections |
-| `src/_data/links.js` | reads `data/links.json` into the templates |
-| `src/style.css`, `src/index.js`, `src/static/` | copied through to `_site/` as-is |
-
-Deploys happen from the **Build and deploy site** GitHub Action on every push
-to `main`. Because the site is built rather than served from the repo as-is,
-Pages must be set to _Settings → Pages → Build and deployment → Source →_
-**GitHub Actions**.
-
-## Editing links
-
-The site is built from `data/links.json`, which is generated — don't hand-edit
-it. The source of truth is this site's Airtable base, whose ID lives in
-`data/airtable-schema.json` (for this deployment: **Links CMS**,
-`app1bBKfPU7TpXAgm`, in the Production DBs workspace). Edit records there, then run the
-`handle-the-data` skill (`.agents/skills/handle-the-data/`) or `npm run sync` to pull
-the base, regenerate `data/links.json`, and review the diff.
-
-The committed JSON is deliberately the seam between Airtable and the site: the
-build never calls Airtable, so it works offline and every data change arrives
-as a reviewable diff rather than appearing silently on the live page.
-
-### Schema
-
-| table | holds |
-|---|---|
-| `Sections` | Title, Sub Title (optional), slug, Accent Color (`<name> #<hex>`), Order, Open |
-| `Items` | Title, Section, Order, Search, Primary URL & Label, Link1-3 URLs & Labels, Description, Presentation, Image URL, Is Project, Favorite |
-
-Sections control grouping, accent color, and default open state. Give every
-item a home section. Check **Favorite** to also pin its primary destination to
-the top. The legacy Favorites section is supported during migration. To move a
-record out of it, choose its home section and check Favorite. Once empty,
-the legacy section can be archived or removed in Airtable.
-
-Use **Description** to explain an unfamiliar link in a sentence. **Is Project**
-adds the item to the Projects count. Choose **Featured** under **Presentation**
-for a larger card, with an optional **Image URL**. Upload public images to R2
-and paste the stable HTTPS URL. The page counts distinct destination URLs,
-including secondary links, and displays the date that the published collection snapshot last changed on
-`main`. Unchanged syncs and rebuilds keep the existing date.
-
-### Checking the setup
+## Develop and troubleshoot
 
 ```sh
-python3 scripts/doctor.py --online
+npm ci
+npm run serve           # local server with a synthetic fixture
+npm test                # offline static build and importer tests
+npm run build:cloudflare # live build with AIRTABLE_TOKEN
 ```
 
-Verifies `site.json`, that every field in `data/airtable-spec.json` is present
-in the schema, and that the base actually answers. Run it first when a sync fails. After new fields are created, refresh the
-ID map with `python3 scripts/init-base.py --refresh` and an `AIRTABLE_TOKEN`
-with `schema.bases:read` on this base. This only reads Airtable metadata.
+`tests/fixtures/airtable.json` supplies the local and CI data. The links are
+rendered as static HTML. The frontend script adds search,
+theme switching, and accordion persistence.
 
-### Running a sync by hand
-
-```sh
-npm run sync                     # pulls directly using .env or AIRTABLE_TOKEN
-python3 scripts/diff-links.py <old.json> <new.json>   # markdown change summary
-```
-
-Without a token you can still exercise the transform against committed
-fixtures, which is how it is tested where `api.airtable.com` is unreachable:
-
-```sh
-python3 scripts/sync-links.py --from-dir tests/fixtures/airtable /tmp/out.json
-```
-
-Records that can't be placed — an item with no section — are
-skipped with a `warning:` on stderr rather than failing the run. Malformed rows, such as a missing destination or an invalid image URL, stop the sync.
-
-### Publishing from GitHub Actions
-
-Open **Actions → Sync links data from Airtable → Run workflow** on `main`.
-Review the generated PR, then merge to deploy. Rerunning the workflow
-refreshes the open PR from the latest Airtable data. If Airtable matches
-`main` again, the workflow closes the obsolete sync PR. Review warnings in
-the run summary and PR body.
-
-Set the repository's `AIRTABLE_TOKEN` secret to a token scoped to the base
-with `data.records:read`. Use **Refresh field IDs** only after a schema
-change and grant the token `schema.bases:read` for that run.
-GitHub Actions must be allowed to open PRs, or `SYNC_PR_TOKEN` must have
-permission to do so for this repository. If PR creation fails after the
-branch is pushed, the run summary includes a link to open it manually.
-
-To test a schema or design change with live data before merging, select your
-review branch and enable **Update review branch**. The workflow validates the
-snapshot and commits it to that branch. Enable **Refresh field IDs** if the
-branch needs a new field mapping.
+`python3 scripts/doctor.py --online` verifies that a supplied
+`AIRTABLE_TOKEN` can read both tables. If a field has been replaced, run
+`python3 scripts/doctor.py --refresh` with `schema.bases:read` for Links CMS,
+review the changes to `data/airtable-schema.json`, and submit the mapping
+update in a PR. The command reads metadata and writes only the local mapping.

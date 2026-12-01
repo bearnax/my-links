@@ -4,9 +4,13 @@
     "Storage prefix is used to namespace localStorage state."
   ],
   "title": "Will's Links",
-  "brand": ["Will's", "Links"],
-  "tagline": ["Projects, tools, and useful links."],
+  "brand": [
+    "Will's",
+    "Links"
+  ],
+  "tagline": [
+    "Projects, tools, and useful links."
+  ],
   "lang": "en",
-  "storagePrefix": "wl",
-  "airtableBaseName": "Links CMS"
+  "storagePrefix": "wl"
 }

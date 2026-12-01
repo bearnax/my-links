@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 
 const favoriteIcons = new Map([
   ["www.youtube.com", "static/logos/youtube.png"],
@@ -8,10 +7,11 @@ const favoriteIcons = new Map([
 ]);
 
 export default async function () {
-  const url = process.env.LINKS_DATA_PATH
-    ? resolve(process.env.LINKS_DATA_PATH)
-    : new URL("../../data/links.json", import.meta.url);
-  const data = JSON.parse(await readFile(url, "utf8"));
+  const path = process.env.LINKS_DATA_PATH;
+  if (!path) {
+    throw new Error("LINKS_DATA_PATH is missing. Use npm run build or npm run build:cloudflare.");
+  }
+  const data = JSON.parse(await readFile(path, "utf8"));
   const destinations = new Set(data.favorites.map((favorite) => favorite.url));
   let projects = 0;
 
@@ -29,17 +29,6 @@ export default async function () {
   }
 
   destinations.delete("");
-  const contentDate = process.env.LINKS_PUBLISHED_AT || data.contentUpdated;
-  const updated = contentDate && new Date(contentDate);
-  data.stats = {
-    links: destinations.size,
-    projects,
-    updated: updated && !Number.isNaN(updated.getTime()) ? {
-      iso: updated.toISOString(),
-      label: new Intl.DateTimeFormat("en-US", {
-        month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York",
-      }).format(updated),
-    } : null,
-  };
+  data.stats = { links: destinations.size, projects };
   return data;
 }

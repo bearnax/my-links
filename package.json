@@ -1,17 +1,15 @@
 {
   "name": "my-links",
   "version": "1.0.0",
-  "description": "Will's personal link hub — a static site built from data/links.json",
+  "description": "Will's personal link hub, built from Airtable",
   "private": true,
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "build": "eleventy",
-    "build:cloudflare": "bash scripts/build-cloudflare.sh",
-    "serve": "eleventy --serve",
-    "sync": "python3 scripts/sync-links.py",
-    "test": "npm run build && python3 scripts/doctor.py && python3 -m unittest discover -s tests",
-    "lint": "echo 'No linter configured'"
+    "build": "bash scripts/build-links.sh --fixture",
+    "build:cloudflare": "bash scripts/build-links.sh",
+    "serve": "bash scripts/build-links.sh --fixture --serve",
+    "test": "npm run build && python3 -m unittest discover -s tests"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0"

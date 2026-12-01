@@ -1,9 +1,6 @@
 {
   "_comment": [
-    "Identifiers for the Links CMS Airtable base. These are addresses, not secrets —",
-    "the API token is the secret and lives in a GitHub Actions secret, never here.",
-    "The sync reads this so table and field names can be renamed in Airtable without",
-    "breaking the build; IDs are stable, display names are not."
+    "Non-secret Airtable table and field IDs. Refresh via python3 scripts/doctor.py --refresh."
   ],
   "baseId": "app1bBKfPU7TpXAgm",
   "workspace": "Production DBs",
@@ -41,12 +38,5 @@
         "favorite": "fld8wohVy6Q7CK7Y4"
       }
     }
-  },
-  "accentColors": [
-    "blue #2b5c8f",
-    "green #2e7d32",
-    "rust #b33927",
-    "velvet #5a2181",
-    "amber #d97706"
-  ]
+  }
 }
