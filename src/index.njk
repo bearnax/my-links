@@ -36,22 +36,19 @@
           <dl class="collection-stats">
             <div><dt>Links</dt><dd>{{ links.stats.links }}</dd></div>
             <div><dt>Projects</dt><dd>{{ links.stats.projects }}</dd></div>
-            {% if links.stats.updated %}
-            <div class="updated-stat"><dt>Links updated</dt><dd><time datetime="{{ links.stats.updated.iso }}">{{ links.stats.updated.label }}</time></dd></div>
-            {% endif %}
           </dl>
         </header>
 
         {% if links.favorites and links.favorites.length %}
-        <section class="favorites-section" data-section aria-labelledby="favorites-heading">
+        <section class="favorites-section" aria-labelledby="favorites-heading">
           <h2 class="eyebrow" id="favorites-heading">Favorites</h2>
-          <div class="favorites-row" id="favorites-row">
+          <div class="favorites-row">
             {%- for fav in links.favorites %}{{ cards.favorite(fav) }}{% endfor -%}
           </div>
         </section>
         {% endif %}
 
-        <div id="sections-container">
+        <div>
           {%- for sec in links.sections %}{{ cards.section(sec) }}{% endfor -%}
         </div>
 

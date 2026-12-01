@@ -1,0 +1,33 @@
+name: Check pull request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Test the site in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/links-browser" playwright@1.56.1
+          python3 -m http.server 8080 --bind localhost --directory _site &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in {1..10}; do
+            if curl -fsS http://localhost:8080/ >/dev/null; then break; fi
+            sleep 1
+          done
+          NODE_PATH="$RUNNER_TEMP/links-browser/node_modules" node tests/site-smoke.cjs

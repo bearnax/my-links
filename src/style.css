@@ -18,12 +18,6 @@
     --text-secondary: #475569;
     --focus-ring: #2563eb;
 
-    /* Section Accent Fallbacks (matching Airtable spec) */
-    --accent-blue: #2b5c8f;
-    --accent-green: #2e7d32;
-    --accent-rust: #b33927;
-    --accent-velvet: #5a2181;
-    --accent-amber: #d97706;
 }
 
 /* Dark Theme: Soft Matte Obsidian / Charcoal Plastic */
@@ -170,7 +164,6 @@ a {
     font-variant-numeric: tabular-nums;
 }
 
-.collection-stats .updated-stat dd { font-size: .99rem; }
 
 /* ==========================================================================
    Neumorphic Button Mechanics (.neumo-btn)

@@ -7,9 +7,9 @@ This file outlines the rules, architecture, and design system for any autonomous
 ## 1. Architecture & Source of Truth
 
 - **Source of Truth**: The live Airtable base **Links CMS** (`app1bBKfPU7TpXAgm`), configured in [`data/airtable-schema.json`](data/airtable-schema.json).
-- **The Seam**: [`data/links.json`](data/links.json) is generated from Airtable by `scripts/sync-links.py`. Do **not** hand-edit `data/links.json`.
+- **Build input**: `scripts/sync_links.py` normalizes Airtable records into temporary build data. Local builds and PR checks use the synthetic fixture.
 - **Site Generator**: [Eleventy (11ty)](https://www.11ty.dev/) builds static HTML into `_site/` at build time. No client-side framework is used.
-- **Deploys**: GitHub Pages deploys via GitHub Actions (`.github/workflows/deploy.yml`) on pushes to `main`.
+- **Deploys**: Cloudflare Pages builds `main`. See the [publishing instructions](README.md#publish-content).
 
 ---
 
@@ -21,7 +21,7 @@ This file outlines the rules, architecture, and design system for any autonomous
 - **CRITICAL - Never Invent Placeholder IDs**:
   - `data/airtable-schema.json` stores live Airtable table and field IDs (e.g. `tblrcM5Gwd4yuVupP`, `fldBJeSAj8ZC9tDTW`).
   - **NEVER** write fabricated IDs like `tblItems000000001` or `fldItemTitle00001`. Fake IDs cause Airtable API calls to fail with 403 `INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND`.
-  - To discover or update live IDs, use the Airtable Meta API (`/v0/meta/bases/{baseId}/tables`) or run `python3 scripts/init-base.py --refresh`.
+  - To discover or update live IDs, use the Airtable Meta API (`/v0/meta/bases/{baseId}/tables`) or run `python3 scripts/doctor.py --refresh`.
 
 ---
 
@@ -40,7 +40,7 @@ This file outlines the rules, architecture, and design system for any autonomous
 Always run tests before completing work:
 
 ```sh
-npm run sync    # Pulls fresh links from Airtable (reads .env or AIRTABLE_TOKEN)
-npm run build   # Generates _site/
-npm run test    # Runs build + python3 scripts/doctor.py
+npm run build             # Static build from the offline fixture
+npm test                  # Offline build and importer tests
+npm run build:cloudflare  # Static build from live Airtable
 ```

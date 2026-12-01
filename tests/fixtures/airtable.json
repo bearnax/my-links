@@ -1,0 +1,32 @@
+{
+  "sections": [
+    {"id": "sample-work", "fields": {"title": "Projects", "slug": "projects", "accentColor": "Sapphire #0F52BA", "open": true, "order": 10}},
+    {"id": "sample-reference", "fields": {"title": "Resources", "slug": "resources", "order": 20}}
+  ],
+  "items": [
+    {
+      "id": "sample-project",
+      "fields": {
+        "title": "Sample project",
+        "section": ["sample-work"],
+        "description": "A sample description for offline testing.",
+        "primaryUrl": "https://example.com/project",
+        "primaryUrlLabel": "Open project",
+        "link1Url": "https://example.com/project/source",
+        "link1Label": "Code",
+        "imageUrl": "https://example.com/project.webp",
+        "presentation": "Featured",
+        "isProject": true,
+        "favorite": true
+      }
+    },
+    {
+      "id": "sample-bookmark",
+      "fields": {
+        "title": "Sample bookmark",
+        "section": ["sample-reference"],
+        "primaryUrl": "https://example.com/reference"
+      }
+    }
+  ]
+}
