@@ -16,8 +16,8 @@ This file outlines the rules, architecture, and design system for any autonomous
 ## 2. Airtable Schema Rules
 
 - **The Two-Table Model**:
-  1. `Sections`: `Title`, `Sub Title` (optional), `slug`, `Accent Color` (`<name> #<hex>` or `#<hex>`), `Order`, `Open`.
-  2. `Items`: `Title`, `Section`, `Order`, `Search`, `Primary URL & Label`, `Link1-3 URLs & Labels`, `Description`, `Presentation`, `Image URL`, `Is Project`, `Favorite`.
+  1. `Sections`: `Title`, `Sub Title` (optional), `slug`, `Order`.
+  2. `Items`: `Title`, `Section`, `Order`, `Search`, `Primary URL & Label`, `Description`, `Presentation`, `Image URL`, `Is Project`, `Favorite`.
 - **CRITICAL - Never Invent Placeholder IDs**:
   - `data/airtable-schema.json` stores live Airtable table and field IDs (e.g. `tblrcM5Gwd4yuVupP`, `fldBJeSAj8ZC9tDTW`).
   - **NEVER** write fabricated IDs like `tblItems000000001` or `fldItemTitle00001`. Fake IDs cause Airtable API calls to fail with 403 `INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND`.
@@ -27,12 +27,12 @@ This file outlines the rules, architecture, and design system for any autonomous
 
 ## 3. UI Design System
 
-- Keep the stacked title, collection stats, light and dark themes, and section accents.
-- Give Favorites clear, compact pill buttons. Use a local icon where it helps identify the service.
-- Use tappable rows for single destinations and separate buttons for multiple destinations.
-- Use roomier cards for featured projects, with optional descriptions and public image URLs.
-- Use section subtitles where available and let accordions retain the visitor's state.
-- Keep search and the theme toggle in the floating dock.
+- Keep the stacked title, collection stats, and Light and Color themes.
+- Style Favorites with the same numbered rows as ordinary links.
+- Use one destination per numbered row. Put related destinations in separate records.
+- Use full-width features for featured projects, with optional descriptions and public image URLs.
+- Use section subtitles where available and show the directory expanded.
+- Keep search in the directory toolbar and theme controls in the masthead.
 - Outbound links use `target="_blank" rel="noopener noreferrer"`.
 
 ## 4. Commands & Verification

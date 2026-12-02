@@ -1,228 +1,71 @@
-/* Behaviour for my-links:
-   1. Theme toggle (Light / Dark mode) with persistence
-   2. Search modal with keyboard shortcuts ('/' to open, 'Escape' to close)
-   3. Accordion section open/close state persistence
-*/
+const root = document.documentElement;
+const prefix = document.body.dataset.storagePrefix || "links";
+const themeKey = prefix + "-theme";
 
-(function () {
-  var PREFIX = document.body.dataset.storagePrefix || 'links';
-  var STORE_KEY = PREFIX + '-open-sections';
-  var THEME_KEY = PREFIX + '-theme';
+const themeSwitch = document.querySelector(".theme-switch");
+const themeButtons = [...themeSwitch.querySelectorAll("button")];
 
-  var root = document.documentElement;
-
-  /* ==========================================================================
-     1. Light / Dark Theme Toggle
-     ========================================================================== */
-
-  var themeBtn = document.getElementById('theme-toggle-btn');
-
-  function getActiveTheme() {
-    return root.getAttribute('data-theme') || 'light';
-  }
-
-  function updateThemeUI(theme) {
-    if (!themeBtn) return;
-    var iconEl = themeBtn.querySelector('.theme-icon');
-    var textEl = themeBtn.querySelector('.theme-text');
-    if (theme === 'dark') {
-      if (iconEl) iconEl.textContent = '☀️';
-      if (textEl) textEl.textContent = 'Light';
-      themeBtn.setAttribute('title', 'Switch to light mode');
-    } else {
-      if (iconEl) iconEl.textContent = '🌙';
-      if (textEl) textEl.textContent = 'Dark';
-      themeBtn.setAttribute('title', 'Switch to dark mode');
+function updateThemeButtons() {
+    for (const button of themeButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.setTheme === root.dataset.theme));
     }
-  }
+}
 
-  updateThemeUI(getActiveTheme());
-
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      var current = getActiveTheme();
-      var next = current === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem(THEME_KEY, next);
-      } catch (e) {}
-      updateThemeUI(next);
+updateThemeButtons();
+themeSwitch.hidden = false;
+for (const button of themeButtons) {
+    button.addEventListener("click", () => {
+        root.dataset.theme = button.dataset.setTheme;
+        updateThemeButtons();
+        try {
+            localStorage.setItem(themeKey, root.dataset.theme);
+        } catch (error) {}
     });
-  }
+}
 
-  /* ==========================================================================
-     2. Section Open / Closed State Persistence
-     ========================================================================== */
+const sections = [...document.querySelectorAll("[data-section]")].map((element) => ({
+    element,
+    links: [...element.querySelectorAll("[data-search]")],
+    title: element.querySelector("h2").textContent.trim().toLowerCase(),
+}));
+const input = document.querySelector("#search-input");
+const status = document.querySelector(".search-status");
 
-  var panels = Array.prototype.slice.call(document.querySelectorAll('.section-panel'));
-  var storedSections = null;
-  try {
-    storedSections = JSON.parse(localStorage.getItem(STORE_KEY));
-  } catch (e) {}
-
-  if (storedSections && typeof storedSections === 'object') {
-    panels.forEach(function (panel) {
-      if (Object.prototype.hasOwnProperty.call(storedSections, panel.id)) {
-        panel.open = !!storedSections[panel.id];
-      }
-    });
-  }
-
-  panels.forEach(function (panel) {
-    panel.addEventListener('toggle', function () {
-      var state = {};
-      panels.forEach(function (p) {
-        state[p.id] = p.open;
-      });
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    });
-  });
-
-  /* ==========================================================================
-     3. Search Modal & Indexing
-     ========================================================================== */
-
-  var searchModal = document.getElementById('search-modal');
-  var searchInput = document.getElementById('search-input');
-  var searchResults = document.getElementById('search-results');
-  var openSearchBtn = document.getElementById('open-search-btn');
-  var closeSearchBtn = document.getElementById('close-search-btn');
-  var lastFocused;
-
-  // Index all cards across sections and favorites
-  var searchIndex = [];
-
-  // Index section items
-  var itemIds = new Set();
-  var itemCards = document.querySelectorAll('.item-card');
-  itemCards.forEach(function (card) {
-    if (card.dataset.itemId) itemIds.add(card.dataset.itemId);
-    var titleEl = card.querySelector('.item-title');
-    if (!titleEl) return;
-    var title = titleEl.textContent.trim();
-    var search = (card.dataset.search || '').toLowerCase();
-    var sectionPanel = card.closest('.section-panel');
-    var sectionTitle = sectionPanel ? sectionPanel.querySelector('.sec-title').textContent.trim() : '';
-
-    var linkBtns = card.querySelectorAll('.pill-btn, .bookmark-link');
-    var links = [];
-    linkBtns.forEach(function (btn) {
-      var labelEl = btn.querySelector('.pill-label');
-      links.push({
-        label: labelEl ? labelEl.textContent.trim() : 'Open',
-        url: btn.getAttribute('href')
-      });
-    });
-
-    searchIndex.push({
-      title: title,
-      search: search,
-      section: sectionTitle,
-      links: links
-    });
-  });
-
-  document.querySelectorAll('.favorites-row .favorite-btn').forEach(function (btn) {
-    if (itemIds.has(btn.dataset.itemId)) return;
-    searchIndex.push({
-      title: btn.querySelector('.fav-label').textContent.trim(),
-      search: (btn.dataset.search || '').toLowerCase(),
-      section: 'Favorites',
-      links: [{ label: 'Open', url: btn.getAttribute('href') }]
-    });
-  });
-
-  function openSearch() {
-    if (searchModal.open) return;
-    lastFocused = document.activeElement;
-    searchInput.value = '';
-    renderSearchResults('');
-    searchModal.showModal();
-    document.body.classList.add('search-open');
-  }
-
-  searchModal.addEventListener('close', function () {
-    document.body.classList.remove('search-open');
-    if (lastFocused instanceof HTMLElement) lastFocused.focus();
-  });
-
-  function renderSearchResults(query) {
-    if (!searchResults) return;
-    var trimmed = query.trim().toLowerCase();
-    if (!trimmed) {
-      searchResults.innerHTML = '<div class="search-empty-state">Type to search through all bookmarks...</div>';
-      return;
+function filterLinks() {
+    const query = input.value.trim().toLowerCase();
+    const terms = query ? query.split(/\s+/) : [];
+    let matches = 0;
+    for (const { element, links, title } of sections) {
+        let visible = false;
+        for (const link of links) {
+            const text = title + " " + link.dataset.search.toLowerCase();
+            link.hidden = !terms.every((term) => text.includes(term));
+            if (!link.hidden) {
+                matches += 1;
+                visible = true;
+            }
+        }
+        element.hidden = Boolean(query) && !visible;
     }
 
-    var matches = searchIndex.filter(function (item) {
-      return item.title.toLowerCase().indexOf(trimmed) !== -1 ||
-             item.search.indexOf(trimmed) !== -1 ||
-             item.section.toLowerCase().indexOf(trimmed) !== -1;
-    });
+    status.textContent = query
+        ? matches === 0 ? "No matches found. Try another search." : `${matches} matching ${matches === 1 ? "link" : "links"}`
+        : "";
+}
 
-    if (matches.length === 0) {
-      searchResults.innerHTML = '<div class="search-empty-state">No links found matching "' + escapeHtml(query) + '"</div>';
-      return;
+input.closest("label").hidden = false;
+input.addEventListener("input", filterLinks);
+filterLinks();
+
+document.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+    if (event.key === "/" && !event.target.closest("input, textarea, select") && !event.target.isContentEditable) {
+        event.preventDefault();
+        input.focus();
     }
-
-    var html = '';
-    matches.forEach(function (item) {
-      html += '<div class="search-result-item">';
-      html += '  <div class="search-result-info">';
-      html += '    <span class="search-result-title">' + escapeHtml(item.title) + '</span>';
-      if (item.section) {
-        html += '    <span class="search-result-section">' + escapeHtml(item.section) + '</span>';
-      }
-      html += '  </div>';
-      html += '  <div class="search-result-links">';
-      item.links.forEach(function (link) {
-        html += '    <a class="pill-btn" href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener noreferrer">';
-        html += '      <span class="pill-label">' + escapeHtml(link.label) + '</span>';
-        html += '      <span class="pill-arrow" aria-hidden="true">↗</span>';
-        html += '    </a>';
-      });
-      html += '  </div>';
-      html += '</div>';
-    });
-
-    searchResults.innerHTML = html;
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  if (openSearchBtn) {
-    openSearchBtn.addEventListener('click', openSearch);
-  }
-  if (closeSearchBtn) {
-    closeSearchBtn.addEventListener('click', function () { searchModal.close(); });
-  }
-  searchModal.addEventListener('click', function (event) {
-    if (event.target === searchModal) searchModal.close();
-  });
-
-  if (searchInput) {
-    searchInput.addEventListener('input', function () {
-      renderSearchResults(searchInput.value);
-    });
-  }
-
-  // '/' opens search. The native dialog handles Escape.
-  document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !searchModal.open) {
-      var tag = e.target.tagName.toLowerCase();
-      if (tag !== 'input' && tag !== 'textarea' && !e.target.isContentEditable) {
-        e.preventDefault();
-        openSearch();
-      }
+    if (event.key === "Escape" && document.activeElement === input) {
+        event.preventDefault();
+        input.value = "";
+        filterLinks();
     }
-  });
-
-})();
+});

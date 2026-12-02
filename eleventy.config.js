@@ -15,8 +15,7 @@ export default function (eleventyConfig) {
     item.title || item.label,
     item.search,
     item.description,
-    item.primaryUrlLabel,
-    ...(item.links ?? []).map((link) => link.label),
+    item.label,
   ].filter(Boolean).join(" "));
 
   return {

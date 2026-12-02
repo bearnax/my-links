@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -106,15 +105,6 @@ def search_terms(record, field_id, fallback):
     return text(record, field_id) or fallback.lower()
 
 
-def parse_accent_color(raw):
-    if not raw:
-        return None
-    match = re.fullmatch(r"(?:[a-zA-Z0-9_-]+\s+)?(#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}))", raw)
-    if not match:
-        raise ValueError(f"Invalid section accent: {raw!r}")
-    return match.group(1).lower()
-
-
 def build_sections(records, fields):
     sections = {}
     for record in records:
@@ -126,17 +116,12 @@ def build_sections(records, fields):
         sec_data = {
             "id": slug,
             "title": title,
-            "open": bool(value(record, fields["open"], False)),
             "items": [],
         }
 
         subtitle = text(record, fields.get("subtitle", ""))
         if subtitle:
             sec_data["subtitle"] = subtitle
-
-        accent = parse_accent_color(text(record, fields.get("accentColor", "")))
-        if accent:
-            sec_data["accentHex"] = accent
 
         sections[record["id"]] = {
             "order": value(record, fields["order"], 0) or 0,
@@ -176,19 +161,7 @@ def build_items(records, fields):
         if primary_url and not primary_label:
             primary_label = title
 
-        extra_links = []
-        for num in (1, 2, 3):
-            url_val = text(record, fields[f"link{num}Url"])
-            label_val = text(record, fields[f"link{num}Label"])
-            if url_val and not label_val:
-                raise ValueError(
-                    f"item '{title}' has Link{num} URL '{url_val}' but is missing Link{num} URL Label"
-                )
-            if url_val:
-                validate_url(url_val, title, f"Link{num}")
-                extra_links.append({"label": label_val, "url": url_val})
-
-        if not primary_url and not extra_links:
+        if not primary_url:
             raise ValueError(f"Item {title!r} has no destination")
 
         item_data = {"id": record["id"], "title": title, "search": search}
@@ -207,11 +180,8 @@ def build_items(records, fields):
         for flag in ("isProject", "favorite"):
             if value(record, fields.get(flag), False):
                 item_data[flag] = True
-        if primary_url:
-            item_data["primaryUrl"] = primary_url
-            item_data["primaryUrlLabel"] = primary_label
-        if extra_links:
-            item_data["links"] = extra_links
+        item_data["primaryUrl"] = primary_url
+        item_data["primaryUrlLabel"] = primary_label
 
         items.append({
             "section": section_id,
@@ -254,9 +224,8 @@ def build(tables, schema):
         for item in sorted_items:
             if not item.get("favorite"):
                 continue
-            primary = item.get("primaryUrl")
-            url = primary or item["links"][0]["url"]
-            label = item.get("primaryUrlLabel", item["title"]) if primary else item["title"]
+            url = item["primaryUrl"]
+            label = item["primaryUrlLabel"]
             favorites.setdefault(url, {
                 "id": item["id"], "label": label, "url": url, "search": item["search"],
             })
