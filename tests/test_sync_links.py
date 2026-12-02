@@ -33,7 +33,15 @@ class CollectionSyncTest(unittest.TestCase):
         self.assertEqual(project["description"], "A sample description for offline testing.")
         self.assertTrue(project["isProject"])
         self.assertEqual(project["imageUrl"], "https://example.com/project.webp")
-        self.assertEqual(project["links"], [{"url": "https://example.com/project/source", "label": "Code"}])
+        self.assertEqual(project["primaryUrl"], "https://example.com/project")
+        self.assertEqual(result["sections"][0]["subtitle"], "Made with intention")
+
+    def test_requires_a_primary_destination(self):
+        fields = self.tables["items"][0]["fields"]
+        fields.pop("primaryUrl")
+        fields["link1Url"] = "https://example.com/legacy"
+        with self.assertRaisesRegex(ValueError, "no destination"):
+            sync.build(self.tables, self.schema)
 
     def test_image_url_requires_https(self):
         self.tables["items"][0]["fields"]["imageUrl"] = "http://example.com/image"

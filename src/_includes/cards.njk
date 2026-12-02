@@ -1,65 +1,56 @@
-{% macro arrow(className="pill-arrow") -%}
-<span class="{{ className }}" aria-hidden="true">↗</span>
+{% macro arrow() -%}
+<svg class="outbound-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg>
 {%- endmacro %}
 
-{% macro favorite(fav) -%}
-<a class="favorite-btn neumo-btn" href="{{ fav.url }}" data-item-id="{{ fav.id or '' }}" data-search="{{ fav | searchTerms }}" target="_blank" rel="noopener noreferrer">
-  {% if fav.icon %}
-    <img class="fav-icon" src="{{ fav.icon }}" alt="" width="16" height="16">
-  {% else %}
-    <span class="fav-dot" aria-hidden="true"></span>
-  {% endif %}
-  <span class="fav-label">{{ fav.label }}</span>
-  {{ arrow("btn-arrow") }}
+{% macro row(link) -%}
+<a class="directory-row" href="{{ link.url }}" data-search="{{ link | searchTerms }}" target="_blank" rel="noopener noreferrer">
+  <span class="row-number" aria-hidden="true"></span>
+  <span class="row-copy">
+    <span class="row-title">{{ link.title or link.label }}</span>
+    {% if link.description or (link.title and link.label and link.label != link.title) %}
+    <span class="row-description">{{ link.description or link.label }}</span>
+    {% endif %}
+  </span>
+  {{ arrow() }}
 </a>
 {%- endmacro %}
 
-{% macro action(url, label, kind="secondary") -%}
-<a class="pill-btn {{ kind }}-pill" href="{{ url }}" target="_blank" rel="noopener noreferrer">
-  <span class="pill-label">{{ label }}</span>{{ arrow() }}
-</a>
-{%- endmacro %}
-
-{% macro item(it) -%}
-{% set featured = it.presentation == "featured" %}
-{% set singleDestination = not featured and it.primaryUrl and not it.links %}
-{% set label = it.primaryUrlLabel if it.primaryUrlLabel and it.primaryUrlLabel != it.title else "" %}
-<div class="item-card{% if featured %} featured-card{% if it.imageUrl %} has-image{% endif %}{% endif %}" data-item-id="{{ it.id or '' }}" data-search="{{ it | searchTerms }}">
-  {% if featured and it.imageUrl %}
-    <img class="project-image" src="{{ it.imageUrl }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+{% macro feature(link) -%}
+<a class="feature-project{% if link.imageUrl or link.illustration %} has-image{% endif %}" href="{{ link.url }}" data-search="{{ link | searchTerms }}" target="_blank" rel="noopener noreferrer">
+  {% if link.imageUrl %}
+  <img class="feature-image" src="{{ link.imageUrl }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+  {% elif link.illustration %}
+  <svg class="feature-image" viewBox="0 0 144 96" fill="none" aria-hidden="true">
+    <rect x="8" y="8" width="128" height="80" rx="3" fill="#d7503b"/>
+    <circle cx="73" cy="48" r="30" fill="#f5f1e8"/>
+    <circle cx="73" cy="48" r="21" stroke="#171717" stroke-width="2"/>
+    <path d="M25 66 119 30" stroke="#171717" stroke-width="5"/>
+    <circle cx="73" cy="48" r="5" fill="#171717"/>
+  </svg>
   {% endif %}
-  <div class="item-row-content">
-    {% if singleDestination %}
-      <a class="bookmark-link" href="{{ it.primaryUrl }}" target="_blank" rel="noopener noreferrer">
-        <span><span class="item-title">{{ it.title }}</span>{% if label %}<span class="bookmark-label">{{ label }}</span>{% endif %}</span>
-        {{ arrow() }}
-      </a>
-    {% else %}
-      <p class="item-title">{{ it.title }}</p>
-    {% endif %}
-    {% if it.description %}<p class="item-description">{{ it.description }}</p>{% endif %}
-    {% if not singleDestination %}
-      <div class="item-links-inline">
-        {% if it.primaryUrl %}{{ action(it.primaryUrl, label or ("Open project" if featured else "Open"), "primary") }}{% endif %}
-        {% for link in it.links %}{{ action(link.url, link.label) }}{% endfor %}
-      </div>
-    {% endif %}
-  </div>
-</div>
+  <span class="feature-copy">
+    <span class="feature-title">{{ link.title }}</span>
+    {% if link.description %}<span class="row-description">{{ link.description }}</span>{% endif %}
+  </span>
+  {{ arrow() }}
+</a>
 {%- endmacro %}
 
 {% macro section(sec) -%}
-<details id="{{ sec.id }}" class="section-panel"{% if sec.accentHex %} style="--section-accent: {{ sec.accentHex }};"{% endif %}{% if sec.open %} open{% endif %}>
-  <summary class="section-summary">
-    <span class="sec-accent-pill" aria-hidden="true"></span>
-    <span class="summary-copy">
-      <span class="sec-title">{{ sec.title }}</span>
-      {% if sec.subtitle %}<span class="sec-subtitle">{{ sec.subtitle }}</span>{% endif %}
-    </span>
-    <span class="sec-glyph-well" aria-hidden="true"><span class="sec-glyph"></span></span>
-  </summary>
-  <div class="items-list">
-    {% for it in sec.items %}{{ item(it) }}{% endfor %}
+<section id="{{ sec.id }}" class="directory-section" data-section aria-labelledby="{{ sec.id }}-heading">
+  <header class="section-heading">
+    <h2 id="{{ sec.id }}-heading">{{ sec.title }}</h2>
+    {% if sec.subtitle %}<p class="section-subtitle">{{ sec.subtitle }}</p>{% endif %}
+  </header>
+  {% if sec.features.length %}
+  <div class="feature-projects">
+    {% for link in sec.features %}{{ feature(link) }}{% endfor %}
   </div>
-</details>
+  {% endif %}
+  {% if sec.rows.length %}
+  <div class="numbered-rows">
+    {% for link in sec.rows %}{{ row(link) }}{% endfor %}
+  </div>
+  {% endif %}
+</section>
 {%- endmacro %}

@@ -1,9 +1,13 @@
 import { readFile } from "node:fs/promises";
 
-const favoriteIcons = new Map([
-  ["www.youtube.com", "static/logos/youtube.png"],
-  ["www.twitch.tv", "static/logos/twitch.png"],
-  ["www.gmail.com", "static/logos/gmail.webp"],
+const sectionSubtitles = new Map([
+  ["work-bench", "Everyday essentials"],
+  ["entertainment", "Off the clock"],
+  ["nerd-alert", "For the curious"],
+  ["experiments", "Things in progress"],
+  ["personal-tools", "Made with intention"],
+  ["cnn", "Work resources"],
+  ["resources", "Keep exploring"],
 ]);
 
 export default async function () {
@@ -16,19 +20,35 @@ export default async function () {
   let projects = 0;
 
   for (const section of data.sections) {
+    section.subtitle ||= sectionSubtitles.get(section.id);
+    section.rows = [];
+    section.features = [];
     for (const item of section.items) {
       if (item.isProject) projects += 1;
-      if (item.primaryUrl) destinations.add(item.primaryUrl);
-      for (const link of item.links ?? []) destinations.add(link.url);
+      destinations.add(item.primaryUrl);
+      const link = {
+        title: item.title,
+        url: item.primaryUrl,
+        description: item.description,
+        label: item.primaryUrlLabel,
+        search: item.search,
+        imageUrl: item.imageUrl,
+        illustration: item.title === "Take It Personal" && !item.imageUrl,
+      };
+      (item.presentation === "featured" ? section.features : section.rows).push(link);
     }
   }
 
-  for (const favorite of data.favorites) {
-    const hostname = URL.canParse(favorite.url) ? new URL(favorite.url).hostname : "";
-    favorite.icon = favoriteIcons.get(hostname);
-  }
-
-  destinations.delete("");
-  data.stats = { links: destinations.size, projects };
+  const builtAt = new Date();
+  data.stats = {
+    links: destinations.size,
+    projects,
+    builtAt: {
+      iso: builtAt.toISOString(),
+      label: new Intl.DateTimeFormat("en-US", {
+        month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York",
+      }).format(builtAt),
+    },
+  };
   return data;
 }

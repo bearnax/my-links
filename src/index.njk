@@ -1,90 +1,73 @@
 {% import "cards.njk" as cards -%}
 <!DOCTYPE html>
-<html lang="{{ site.lang }}">
+<html lang="{{ site.lang }}" data-theme="light">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ site.title }}</title>
     <link rel="stylesheet" href="style.css?v={{ 'style.css' | assetVersion }}">
-    <link rel="icon" type="image/x-icon" href="static/icons/favicon.ico">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
+    <link rel="icon" href="static/icons/favicon.ico">
     <script>
-      (function () {
-        var saved = null;
-        try { saved = localStorage.getItem("{{ site.storagePrefix }}-theme"); } catch (e) {}
-        if (saved !== "light" && saved !== "dark") {
-          saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        document.documentElement.setAttribute("data-theme", saved);
-      })();
+      try {
+        const saved = localStorage.getItem("{{ site.storagePrefix }}-theme");
+        if (saved === "color" || saved === "dark") document.documentElement.dataset.theme = "color";
+      } catch (error) {}
     </script>
+    <script src="index.js?v={{ 'index.js' | assetVersion }}" type="module"></script>
   </head>
-
   <body data-storage-prefix="{{ site.storagePrefix }}">
-    <a href="#main-content" class="skip-link">Skip to content</a>
-
+    <a href="#main-content" class="skip-link">Skip to links</a>
     <div class="wrap">
-      <main id="main-content">
+      <header class="masthead">
+        <span class="byline">Will Brodnax</span>
+        <span class="masthead-tagline">Projects, tools &amp; useful links</span>
+        <div class="theme-switch" role="group" aria-label="Color theme" hidden>
+          <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+          <button type="button" data-set-theme="color" aria-pressed="false">Color</button>
+        </div>
+      </header>
 
-        <header class="page-header">
-          <div>
-            <h1 class="brand">{% for line in site.brand %}<span>{{ line }}</span>{% endfor %}</h1>
-            <p class="brand-label">{{ site.tagline | join(" ") }}</p>
-          </div>
-          <dl class="collection-stats">
-            <div><dt>Links</dt><dd>{{ links.stats.links }}</dd></div>
-            <div><dt>Projects</dt><dd>{{ links.stats.projects }}</dd></div>
-          </dl>
-        </header>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">A personal directory</p>
+          <h1>{% for line in site.brand %}<span>{{ line | replace("'", "’") }}{% if loop.last %}.{% endif %}</span>{% endfor %}</h1>
+          <p class="intro">Projects, tools, and useful links. A collection of things worth keeping close. A little order for a lot of curiosity.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"></div>
+      </section>
 
-        {% if links.favorites and links.favorites.length %}
-        <section class="favorites-section" aria-labelledby="favorites-heading">
-          <h2 class="eyebrow" id="favorites-heading">Favorites</h2>
-          <div class="favorites-row">
-            {%- for fav in links.favorites %}{{ cards.favorite(fav) }}{% endfor -%}
+      <div class="toolbar">
+        <dl class="collection-stats">
+          <div><dt>Links</dt><dd>{{ links.stats.links }}</dd></div>
+          <div><dt>Projects</dt><dd>{{ links.stats.projects }}</dd></div>
+          <div><dt>Built</dt><dd><time datetime="{{ links.stats.builtAt.iso }}">{{ links.stats.builtAt.label }}</time></dd></div>
+        </dl>
+        <label class="search" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/></svg>
+          <input type="search" id="search-input" aria-label="Search links and projects" placeholder="Search links and projects" autocomplete="off">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
+
+      <main id="main-content" tabindex="-1">
+        <p class="search-status" role="status"></p>
+        {% if links.favorites.length %}
+        <section class="favorites-section" data-section aria-labelledby="favorites-heading">
+          <header class="section-heading">
+            <h2 id="favorites-heading">Favorites</h2>
+            <p class="section-subtitle">Always within reach</p>
+          </header>
+          <div class="numbered-rows">
+            {% for favorite in links.favorites %}{{ cards.row(favorite) }}{% endfor %}
           </div>
         </section>
         {% endif %}
-
-        <div>
-          {%- for sec in links.sections %}{{ cards.section(sec) }}{% endfor -%}
-        </div>
-
+        {% for section in links.sections %}{{ cards.section(section) }}{% endfor %}
       </main>
+      <footer>
+        <span>{{ site.title | replace("'", "’") }} / Projects, tools &amp; useful links</span>
+        <span>Made for everyday use</span>
+      </footer>
     </div>
-
-    <!-- Floating Bottom Bar (Search & Light/Dark Switch) -->
-    <nav class="floating-dock" aria-label="Quick Actions">
-      <button type="button" class="dock-btn neumo-btn" id="open-search-btn" aria-label="Search links" title="Search (Press /)">
-        <span class="dock-icon" aria-hidden="true">⌕</span>
-        <span class="dock-text">Search</span>
-        <kbd class="dock-kbd" aria-hidden="true">/</kbd>
-      </button>
-      <button type="button" class="dock-btn neumo-btn" id="theme-toggle-btn" aria-label="Toggle light and dark mode" title="Toggle theme">
-        <span class="theme-icon" aria-hidden="true">☀️</span>
-        <span class="theme-text">Light</span>
-      </button>
-    </nav>
-
-    <!-- Search Modal Popup -->
-    <dialog id="search-modal" class="search-modal" aria-labelledby="search-modal-title">
-      <div class="search-dialog">
-        <h2 id="search-modal-title" class="sr-only">Search Bookmarks</h2>
-        <div class="search-input-wrapper">
-          <span class="search-input-icon" aria-hidden="true">⌕</span>
-          <input type="text" id="search-input" class="search-input" placeholder="Search links, keywords…" aria-label="Search links and projects" autofocus autocomplete="off" spellcheck="false">
-          <button type="button" class="search-close-btn" id="close-search-btn" aria-label="Close search">
-            <kbd aria-hidden="true">esc</kbd>
-          </button>
-        </div>
-        <div class="search-results-container" id="search-results">
-          <div class="search-empty-state">Type to search through all bookmarks...</div>
-        </div>
-      </div>
-    </dialog>
-
-    <script src="index.js?v={{ 'index.js' | assetVersion }}" type="module"></script>
   </body>
 </html>

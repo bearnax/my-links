@@ -12,9 +12,9 @@ deployment, verify the change on [Will’s Links](https://links.willbrodnax.com/
 If a build fails, read the build log, correct the record named in the error, and
 run the hook again. The previous successful deployment remains available.
 
-Assign each item to a section and use its **Favorite** checkbox to also show
-its primary destination in the Favorites strip. Choose **Featured** for a
-larger card. A short description and a stable public HTTPS image URL are
+Assign each item to a section and enter one destination in **Primary URL**.
+Use **Favorite** to also show that destination in Favorites. Choose **Featured**
+for a full-width row. A short description and a stable public HTTPS image URL are
 optional. Use **Is Project** to include the item in the Projects count.
 
 ## Cloudflare settings
@@ -42,8 +42,9 @@ npm run build:cloudflare # live build with AIRTABLE_TOKEN
 ```
 
 `tests/fixtures/airtable.json` supplies the local and CI data. The links are
-rendered as static HTML. The frontend script adds search,
-theme switching, and accordion persistence.
+rendered as static HTML. The frontend script adds inline search and theme switching. Section subtitles
+come from **Sub Title**, with design copy as a fallback for known sections.
+The date in the toolbar is the build date.
 
 `python3 scripts/doctor.py --online` verifies that a supplied
 `AIRTABLE_TOKEN` can read both tables. If a field has been replaced, run

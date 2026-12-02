@@ -20,19 +20,9 @@
           "type": "singleLineText"
         },
         {
-          "key": "accentColor",
-          "name": "Accent Color",
-          "type": "singleSelect"
-        },
-        {
           "key": "order",
           "name": "Order",
           "type": "number"
-        },
-        {
-          "key": "open",
-          "name": "Open",
-          "type": "checkbox"
         }
       ]
     },
@@ -68,36 +58,6 @@
         {
           "key": "primaryUrlLabel",
           "name": "Primary URL Label",
-          "type": "singleLineText"
-        },
-        {
-          "key": "link1Url",
-          "name": "Link1 URL",
-          "type": "url"
-        },
-        {
-          "key": "link1Label",
-          "name": "Link1 URL Label",
-          "type": "singleLineText"
-        },
-        {
-          "key": "link2Url",
-          "name": "Link2 URL",
-          "type": "url"
-        },
-        {
-          "key": "link2Label",
-          "name": "Link2 URL Label",
-          "type": "singleLineText"
-        },
-        {
-          "key": "link3Url",
-          "name": "Link3 URL",
-          "type": "url"
-        },
-        {
-          "key": "link3Label",
-          "name": "Link3 URL Label",
           "type": "singleLineText"
         },
         {
